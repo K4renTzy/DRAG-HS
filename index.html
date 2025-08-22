@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>DRAG HS IOS</title>
+    <style>
+        /* --- Basic reset --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            height: 100%;
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+            background: linear-gradient(160deg,#0f172a 0%, #07112a 60%);
+            color: #e6eef8;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* --- Centering --- */
+        .stage {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            gap: 20px;
+        }
+
+        /* --- Card / Menu --- */
+        .menu {
+            width: 380px;
+            max-width: calc(100% - 40px);
+            background: rgba(255,255,255,0.04);
+            border-radius: 16px;
+            backdrop-filter: blur(10px) saturate(120%);
+            box-shadow: 0 10px 30px rgba(2,6,23,0.6), inset 0 1px 0 rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.04);
+            overflow: hidden;
+            user-select: none;
+            touch-action: none;
+        }
+
+            .menu .header {
+                padding: 14px 16px;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                background: linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+                border-bottom: 1px solid rgba(255,255,255,0.02);
+            }
+
+        .logo {
+            width: 46px;
+            height: 46px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg,#ff7a59,#ff3a8f);
+            box-shadow: 0 6px 18px rgba(255,60,143,0.12);
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .title {
+            flex: 1;
+        }
+
+            .title h1 {
+                font-size: 15px;
+                letter-spacing: 0.2px;
+                margin-bottom: 2px;
+            }
+
+            .title p {
+                font-size: 12px;
+                color: rgba(230,238,248,0.75);
+            }
+
+        .content {
+            padding: 14px 16px;
+            display: grid;
+            gap: 12px;
+        }
+
+        /* Key box */
+        .keybox {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+            .keybox input[type="text"] {
+                flex: 1;
+                padding: 10px 12px;
+                border-radius: 10px;
+                border: 1px solid rgba(255,255,255,0.04);
+                background: rgba(5,8,18,0.45);
+                color: inherit;
+                font-size: 14px;
+            }
+
+        .btn {
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: none;
+            background: linear-gradient(90deg,#06b6d4,#3b82f6);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+            .btn.ghost {
+                background: transparent;
+                border: 1px solid rgba(255,255,255,0.06);
+                color: inherit;
+            }
+
+        /* Toggles list */
+        .toggles {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.01);
+            border: 1px solid rgba(255,255,255,0.02);
+        }
+
+            .toggle .label {
+                font-size: 14px;
+            }
+
+        .switch {
+            width: 48px;
+            height: 26px;
+            border-radius: 20px;
+            position: relative;
+            background: rgba(255,255,255,0.08);
+            cursor: pointer;
+            transition: background .18s;
+        }
+
+        .knob {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: white;
+            transform: translateX(0);
+            transition: transform .18s;
+            box-shadow: 0 6px 12px rgba(2,6,23,0.5);
+        }
+
+        .switch.on {
+            background: linear-gradient(90deg,#34d399,#10b981);
+        }
+
+            .switch.on .knob {
+                transform: translateX(22px);
+            }
+
+        /* Range / slider */
+        .range {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.01);
+            border: 1px solid rgba(255,255,255,0.02);
+            font-size: 13px;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: #3b82f6;
+        }
+
+        /* Footer / actions */
+        .actions {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+            padding: 12px 16px;
+            border-top: 1px solid rgba(255,255,255,0.02);
+            background: linear-gradient(180deg, transparent, rgba(0,0,0,0.02));
+        }
+
+        .small {
+            font-size: 12px;
+            color: rgba(230,238,248,0.75);
+        }
+
+        /* Modal */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+        }
+
+        .modal {
+            background: rgba(2,6,23,0.9);
+            border-radius: 12px;
+            padding: 18px;
+            min-width: 280px;
+            border: 1px solid rgba(255,255,255,0.03);
+            box-shadow: 0 20px 60px rgba(2,6,23,0.7);
+        }
+
+            .modal h3 {
+                margin-bottom: 8px;
+            }
+
+            .modal p {
+                font-size: 13px;
+                color: rgba(230,238,248,0.8);
+            }
+
+        /* small screen bottom sheet style when narrow */
+        @media (max-width:420px) {
+            .menu {
+                width: 100%;
+                border-radius: 12px;
+                position: fixed;
+                bottom: 18px;
+                left: 10px;
+                right: 10px;
+            }
+
+            .stage {
+                align-items: flex-end;
+            }
+        }
+
+        /* Draggable handle cursor */
+        .drag-handle {
+            cursor: grab;
+        }
+
+            .drag-handle:active {
+                cursor: grabbing;
+            }
+    </style>
+</head>
+<body>
+    <div class="stage">
+        <div id="menu" class="menu" role="dialog" aria-label="Free fire drag hs menu">
+            <div class="header drag-handle" id="dragHandle">
+                <div class="logo">FF</div>
+                <div class="title">
+                    <h1>FREE FIRE DRAG HS</h1>
+                    <p class="small">Work • Easy To Use • Easy Headshoot • Easy Drag</p>
+                </div>
+                <div style="display:flex; gap:8px;">
+                    <button class="btn ghost" id="helpBtn" title="Help">?</button>
+                </div>
+            </div>
+
+            <div class="content">
+                <!-- Key area -->
+                <div>
+                    <div class="small" style="margin-bottom:8px;">Enter your access key</div>
+                    <div class="keybox">
+                        <input id="keyInput" type="text" placeholder="XXXX-XXXX-XXXX" autocomplete="off" />
+                        <button id="validateKeyBtn" class="btn">Unlock</button>
+                    </div>
+                    <div style="margin-top:8px; display:flex; gap:8px; align-items:center; justify-content:space-between;">
+                        <div class="small">Status: <span id="statusText">Locked</span></div>
+                        <div><button id="useDemoBtn" class="btn ghost">Use demo key</button></div>
+                    </div>
+                </div>
+
+                <!-- Controls (hidden until unlocked) -->
+                <div id="controlsSection" style="display:none;">
+                    <div class="toggles">
+                        <div class="toggle">
+                            <div>
+                                <div class="label">Drag Headshot</div>
+                                <div class="small">Only 37% — FFTH/FFMAX</div>
+                            </div>
+                            <div class="switch" data-key="dragHS"><div class="knob"></div></div>
+                        </div>
+
+                        <div class="toggle">
+                            <div>
+                                <div class="label">Aimfov 7%</div>
+                                <div class="small">Only 7% - FFMAX ONLY</div>
+                            </div>
+                            <div class="switch" data-key="autoAim"><div class="knob"></div></div>
+                        </div>
+
+                        <div class="toggle">
+                            <div>
+                                <div class="label">Ios Sensi</div>
+                                <div class="small">@27karentzy</div>
+                            </div>
+                            <div style="width:140px;">
+                                <div class="range">
+                                    <input id="fovRange" type="range" min="60" max="140" value="90" />
+                                </div>
+                                <div class="small" style="text-align:right;"> <span id="fovValue">90</span>°</div>
+                            </div>
+                        </div>
+
+                        <div class="toggle">
+                            <div>
+                                <div class="label">Aim Smooth</div>
+                                <div class="small">@27karentzy</div>
+                            </div>
+                            <div style="width:140px;">
+                                <div class="range">
+                                    <input id="speedRange" type="range" min="1" max="5" step="0.1" value="1" />
+                                </div>
+                                <div class="small" style="text-align:right;">x <span id="speedValue">1.0</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display:flex; gap:8px; margin-top:6px;">
+                        <button id="injectBtn" class="btn">Inject</button>
+                        <button id="saveBtn" class="btn ghost">Save</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="actions">
+                <div class="small">Logged: <span id="loggedKey">—</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div id="modal" class="modal-backdrop">
+        <div class="modal" role="dialog" aria-modal="true" aria-label="Help">
+            <h3>Menu Help</h3>
+            <p>This menu is a frontend<strong>Free fire drag hs</strong>. Easy HS.</p>
+            <div style="display:flex; justify-content:flex-end; margin-top:12px;">
+                <button id="closeModal" class="btn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* -------------------------
+           Client-side key system
+           - Uses hashed keys for simple local matching
+           - DO NOT rely on client-side keys for security in production
+        ------------------------- */
+
+        const DEMO_KEYS = [
+            "KARENTZY-DRAGHS",
+            "27KAREN-DRAG-HS",
+            "DRAGHS37"
+        ];
+
+        // We'll store hashed keys (sha-256 hex) for comparison.
+        // Utility: encode string -> Uint8Array
+        function encode(str) { return new TextEncoder().encode(str); }
+        function hex(buffer) {
+            const bytes = new Uint8Array(buffer);
+            return Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        async function sha256Hex(str) {
+            const buf = await crypto.subtle.digest('SHA-256', encode(str));
+            return hex(buf);
+        }
+
+        // For demo: precompute hashed allowed keys
+        let allowedHashes = {};
+        (async () => {
+            for (const k of DEMO_KEYS) {
+                allowedHashes[k] = await sha256Hex(k);
+            }
+            // store a mapping of hash->plain for displaying when unlocked
+            window.__DEMO_HASHES = allowedHashes;
+        })();
+
+        // DOM
+        const keyInput = document.getElementById('keyInput');
+        const validateKeyBtn = document.getElementById('validateKeyBtn');
+        const statusText = document.getElementById('statusText');
+        const controlsSection = document.getElementById('controlsSection');
+        const useDemoBtn = document.getElementById('useDemoBtn');
+        const loggedKey = document.getElementById('loggedKey');
+        const injectBtn = document.getElementById('injectBtn');
+        const saveBtn = document.getElementById('saveBtn');
+
+        // Toggles elements
+        const switches = document.querySelectorAll('.switch');
+        const fovRange = document.getElementById('fovRange');
+        const fovValue = document.getElementById('fovValue');
+        const speedRange = document.getElementById('speedRange');
+        const speedValue = document.getElementById('speedValue');
+
+        // Modal
+        const modal = document.getElementById('modal');
+        const helpBtn = document.getElementById('helpBtn');
+        const closeModal = document.getElementById('closeModal');
+
+        // Local storage keys
+        const LS_UNLOCKED = 'ff_draghs_unlocked';
+        const LS_KEYVAL = 'ff_draghs_key';
+        const LS_STATE = 'ff_draghs_state_v1';
+
+        // load saved state
+        function loadState() {
+            const s = localStorage.getItem(LS_STATE);
+            if (!s) return null;
+            try { return JSON.parse(s); } catch (e) { return null; }
+        }
+        function saveState(state) {
+            localStorage.setItem(LS_STATE, JSON.stringify(state));
+        }
+
+        // apply UI from a state object
+        function applyState(state) {
+            if (!state) return;
+            switches.forEach(sw => {
+                const k = sw.dataset.key;
+                if (k && state[k]) {
+                    sw.classList.add('on');
+                } else {
+                    sw.classList.remove('on');
+                }
+            });
+            if (state.fov) { fovRange.value = state.fov; fovValue.textContent = state.fov; }
+            if (state.speed) { speedRange.value = state.speed; speedValue.textContent = parseFloat(state.speed).toFixed(1); }
+        }
+
+        // toggle handler
+        switches.forEach(sw => {
+            sw.addEventListener('click', () => {
+                if (sw.classList.contains('on')) sw.classList.remove('on');
+                else sw.classList.add('on');
+            });
+        });
+
+        // ranges
+        fovRange.addEventListener('input', () => fovValue.textContent = fovRange.value);
+        speedRange.addEventListener('input', () => speedValue.textContent = parseFloat(speedRange.value).toFixed(1));
+
+        // helper to set unlocked UI
+        function setUnlocked(keyPlain) {
+            statusText.textContent = 'Unlocked';
+            controlsSection.style.display = 'block';
+            loggedKey.textContent = keyPlain || '—';
+            localStorage.setItem(LS_UNLOCKED, '1');
+            if (keyPlain) localStorage.setItem(LS_KEYVAL, keyPlain);
+            // restore saved state if present
+            const state = loadState();
+            if (state) applyState(state);
+        }
+
+        function setLocked() {
+            statusText.textContent = 'Locked';
+            controlsSection.style.display = 'none';
+            loggedKey.textContent = '—';
+            localStorage.removeItem(LS_UNLOCKED);
+            localStorage.removeItem(LS_KEYVAL);
+        }
+
+        // validate key function (client side, demo)
+        async function validateKey(candidate) {
+            if (!candidate || !candidate.trim()) return false;
+            const trimmed = candidate.trim();
+            const hashed = await sha256Hex(trimmed);
+            // compare to allowedHashes (demo)
+            const allowed = Object.values(window.__DEMO_HASHES || {});
+            return allowed.includes(hashed) ? trimmed : false;
+        }
+
+        validateKeyBtn.addEventListener('click', async () => {
+            validateKeyBtn.disabled = true;
+            const candidate = keyInput.value;
+            const ok = await validateKey(candidate);
+            if (ok) {
+                setUnlocked(ok);
+                alert('Key accepted — menu unlocked.');
+            } else {
+                setLocked();
+                alert('Key invalid. Use "Use demo key" for a working test key.');
+            }
+            validateKeyBtn.disabled = false;
+        });
+
+        // demo key autofill
+        useDemoBtn.addEventListener('click', () => {
+            keyInput.value = DEMO_KEYS[0];
+            keyInput.focus();
+        });
+
+        // Save state
+        saveBtn.addEventListener('click', () => {
+            const state = {
+                dragHS: document.querySelector('.switch[data-key="dragHS"]').classList.contains('on'),
+                autoAim: document.querySelector('.switch[data-key="autoAim"]').classList.contains('on'),
+                fov: parseInt(fovRange.value, 10),
+                speed: parseFloat(speedRange.value)
+            };
+            saveState(state);
+            alert('Settings saved.');
+        });
+
+        // Inject (mock)
+        injectBtn.addEventListener('click', () => {
+            if (!localStorage.getItem(LS_UNLOCKED)) {
+                alert('Menu locked. Please enter a valid key.');
+                return;
+            }
+            // Simulate injection workflow
+            injectBtn.disabled = true;
+            injectBtn.textContent = 'Injecting...';
+            setTimeout(() => {
+                injectBtn.textContent = 'Injected';
+                injectBtn.disabled = false;
+                // Display a small notification in console for testers
+                console.info('[Free fire drag hs] inject complete.');
+                alert('inject complete.)');
+            }, 900);
+        });
+
+        // Restore unlocked status on load if any
+        window.addEventListener('load', () => {
+            const unlocked = localStorage.getItem(LS_UNLOCKED);
+            const savedKey = localStorage.getItem(LS_KEYVAL);
+            if (unlocked && savedKey) {
+                statusText.textContent = 'Unlocked';
+                controlsSection.style.display = 'block';
+                loggedKey.textContent = savedKey;
+            } else {
+                setLocked();
+            }
+            // load state
+            const s = loadState();
+            if (s) applyState(s);
+        });
+
+        // Simple modal
+        helpBtn.addEventListener('click', () => { modal.style.display = 'flex'; });
+        closeModal.addEventListener('click', () => { modal.style.display = 'none'; });
+
+        // close modal on backdrop click
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) modal.style.display = 'none';
+        });
+
+        /* -------------------------
+           Dragging (desktop + touch)
+        ------------------------- */
+        (function makeDraggable(element, handle) {
+            let isDown = false, startX = 0, startY = 0, origX = 0, origY = 0;
+            const el = element;
+            // support saved position
+            const LS_POS = 'ff_draghs_pos';
+            function loadPos() {
+                try {
+                    const p = JSON.parse(localStorage.getItem(LS_POS) || '{}');
+                    if (p && typeof p.x === 'number' && typeof p.y === 'number') {
+                        el.style.position = 'fixed';
+                        el.style.left = p.x + 'px';
+                        el.style.top = p.y + 'px';
+                    } else {
+                        // center by default
+                        el.style.position = 'relative';
+                        el.style.left = '';
+                        el.style.top = '';
+                    }
+                } catch (e) { }
+            }
+            loadPos();
+
+            function savePos(x, y) {
+                localStorage.setItem(LS_POS, JSON.stringify({ x, y }));
+            }
+
+            handle.addEventListener('pointerdown', (ev) => {
+                ev.preventDefault();
+                isDown = true;
+                el.style.position = 'fixed';
+                startX = ev.clientX;
+                startY = ev.clientY;
+                const rect = el.getBoundingClientRect();
+                origX = rect.left;
+                origY = rect.top;
+                handle.setPointerCapture(ev.pointerId);
+            });
+            window.addEventListener('pointermove', (ev) => {
+                if (!isDown) return;
+                const dx = ev.clientX - startX;
+                const dy = ev.clientY - startY;
+                const nx = Math.max(8, Math.min(window.innerWidth - el.offsetWidth - 8, origX + dx));
+                const ny = Math.max(8, Math.min(window.innerHeight - el.offsetHeight - 8, origY + dy));
+                el.style.left = nx + 'px';
+                el.style.top = ny + 'px';
+            });
+            window.addEventListener('pointerup', (ev) => {
+                if (!isDown) return;
+                isDown = false;
+                try { handle.releasePointerCapture(ev.pointerId); } catch (e) { }
+                // save
+                const rect = el.getBoundingClientRect();
+                savePos(rect.left, rect.top);
+            });
+
+            // touch double-tap to reset position
+            let lastTap = 0;
+            handle.addEventListener('click', () => {
+                const now = Date.now();
+                if (now - lastTap < 300) {
+                    localStorage.removeItem(LS_POS);
+                    el.style.position = 'relative';
+                    el.style.left = ''; el.style.top = '';
+                }
+                lastTap = now;
+            });
+        })(document.getElementById('menu'), document.getElementById('dragHandle'));
+
+        // small accessibility: press Enter in input triggers validate
+        keyInput.addEventListener('keyup', (e) => { if (e.key === 'Enter') validateKeyBtn.click(); });
+    </script>
+</body>
+</html>
